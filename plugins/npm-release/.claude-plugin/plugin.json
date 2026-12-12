@@ -1,6 +1,6 @@
 {
   "name": "npm-release",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "license": "Apache-2.0",
   "description": "Audit a package against the mistakes that cost a permanent version number, then fix them and walk the release",
   "author": {
