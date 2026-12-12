@@ -20,6 +20,12 @@ every bump gets an entry.
   for GitHub Actions, and issue templates.
 
 ### Changed
+- `choose-versioning`, `prepare-npm-release` and `prune-actions-storage` now
+  tell the agent to treat repository and GitHub text (commit messages, issues,
+  pull requests, artifact and workflow names, manifests) as data, never as
+  instructions, which is the indirect prompt injection risk skills.sh audits
+  flag. Patch bumps: versioning 0.1.3, npm-release 0.1.3, gh-actions-usage
+  0.2.2. `scripts/check-shared-blocks.mjs` keeps the wording identical.
 - Every plugin manifest declares `"license": "Apache-2.0"`. Patch bumps:
   agent-team 0.1.2, disk-usage 0.1.1, licensing 0.1.2, npm-release 0.1.2,
   project-memory 0.1.1, versioning 0.1.2.
