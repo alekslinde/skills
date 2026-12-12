@@ -38,9 +38,10 @@ review if it follows it:
   request against, so it should name the triggers, not sell the skill.
 
 Long material belongs in `references/*.md`, loaded when needed, so `SKILL.md`
-stays short. Scripts belong in `scripts/`, and the one in this repository is
-dependency-free and read-only on purpose — a tool that mutates what it inspects
-is not one you would run twice.
+stays short. Scripts belong in `scripts/` and are dependency-free. Audit scripts
+are read-only on purpose — a tool that mutates what it inspects is not one you
+would run twice. A script that deletes anything is separate, and does a dry run
+unless passed `--apply`.
 
 ## Guidance that every skill repeats
 
