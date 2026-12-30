@@ -1,11 +1,11 @@
 {
   "name": "disk-usage",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "Apache-2.0",
-  "description": "Explain what an agent's own directory holds and what it costs on disk, separating the rolling working set it already clears from the state nothing removes, then reclaim only what is dead",
+  "description": "Explain what an agent's own directory and scratch folders hold and what they cost on disk, separating the rolling working set it already clears from the state nothing removes, then reclaim only what is dead",
   "author": {
     "name": "Aleksandr Linde"
   },
   "repository": "https://github.com/alekslinde/skills",
-  "keywords": ["disk-usage", "cleanup", "transcripts", "retention", "storage", "maintenance", "claude-directory"]
+  "keywords": ["disk-usage", "cleanup", "transcripts", "scratchpad", "retention", "storage", "maintenance", "claude-directory"]
 }

@@ -149,3 +149,70 @@ test("disk-usage inspect --project says so when a repository has no agent state"
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /no agent state for:/);
 });
+
+const scratch = script("plugins/disk-usage/skills/audit-agent-disk/scripts/scratch.mjs");
+const gitIn = (dir, ...args) => {
+  const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], {
+    cwd: dir,
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stderr);
+};
+
+test("disk-usage scratch lists folders, their sessions and work that would be lost", () => {
+  const root = fixture({
+    "s/111/scratchpad/clone/a.txt": "one\n",
+    "s/111/scratchpad/notes.md": "# only copy\n",
+    "s/111/scratchpad/node_modules/x/index.js": "",
+    "s/222/scratchpad/build.log": "ok\n",
+  });
+  mkdirSync(join(root, "s/333/scratchpad"), { recursive: true });
+  const clone = join(root, "s/111/scratchpad/clone");
+  gitIn(clone, "init", "-q");
+  gitIn(clone, "add", "-A");
+  gitIn(clone, "commit", "-qm", "local only");
+  writeFileSync(join(clone, "a.txt"), "two\n");
+  const agent = fixture({
+    "projects/-p/owner.jsonl": '{"t":"/tmp/x/s/111/scratchpad/a /tmp/x/s/111/scratchpad/b"}\n',
+    "projects/-p/other.jsonl": '{"t":"/tmp/x/s/111/scratchpad"}\n',
+  });
+
+  const result = run(scratch, ["--root", root, "--dir", agent, "--json"]);
+  assert.equal(result.status, 0, result.stderr);
+  const { folders } = JSON.parse(result.stdout);
+  assert.equal(folders.length, 3);
+  const one = folders.find((f) => f.path.includes("/111/"));
+  assert.equal(one.sessions[0].session, "-p/owner");
+  assert.equal(one.sessions[0].mentions, 2);
+  assert.equal(one.writtenOutsideRepositories, 1, "notes.md counts; the clone and node_modules do not");
+  assert.equal(one.repositories.length, 1);
+  assert.equal(one.repositories[0].changed, 1);
+  assert.equal(one.repositories[0].unpushed, 1);
+
+  const text = run(scratch, ["--root", root, "--dir", agent]);
+  assert.match(text.stdout, /! clone \(checkout\): 1 uncommitted file\(s\), 1 commit\(s\) on no remote/);
+  assert.match(text.stdout, /1 more are empty/);
+});
+
+test("disk-usage scratch does not blame a worktree for the main repository's commits", () => {
+  const root = fixture({ "main/a.txt": "one\n", "s/111/scratchpad/keep.log": "x\n" });
+  const main = join(root, "main");
+  gitIn(main, "init", "-q");
+  gitIn(main, "add", "-A");
+  gitIn(main, "commit", "-qm", "on a branch");
+  const tree = join(root, "s/111/scratchpad/wt");
+  gitIn(main, "worktree", "add", "-q", "--detach", tree);
+  const read = () =>
+    JSON.parse(run(scratch, ["--root", join(root, "s"), "--dir", root, "--json"]).stdout).folders[0].repositories[0];
+  assert.deepEqual(read(), { path: "wt", readable: true, worktree: true, changed: 0, unpushed: 0, stashes: 0 });
+
+  writeFileSync(join(tree, "a.txt"), "two\n");
+  gitIn(tree, "commit", "-qam", "detached");
+  assert.equal(read().unpushed, 1, "a commit on no branch goes with the folder");
+});
+
+test("disk-usage scratch refuses a root that does not exist", () => {
+  const result = run(scratch, ["--root", join(tmpdir(), "no-such-dir-for-skills-tests")]);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /no such directory/);
+});

@@ -1,6 +1,6 @@
 ---
 name: audit-agent-disk
-description: Explain what an agent's own directory holds and what it costs on disk, across every project or for one, separating the rolling working set the agent already clears from the state nothing ever removes, then reclaim only what the owner agrees is dead. Use when someone asks why ~/.claude or an agent directory is so large, wants a breakdown of agent disk usage, asks how much space one project's sessions or history take, suspects transcripts or plugins are filling the disk, asks what is safe to delete from an agent directory, or wants old project state and sessions cleaned up.
+description: Explain what an agent's own directory and its temporary scratch folders hold and what they cost on disk, across every project or for one, separating the rolling working set the agent already clears from the state nothing ever removes, then reclaim only what the owner agrees is dead. Use when someone asks why ~/.claude or an agent directory is so large, wants a breakdown of agent disk usage, asks how much space one project's sessions or history take, suspects transcripts or plugins are filling the disk, asks what is safe to delete from an agent directory, or wants old project state, sessions, scratchpads or temp files cleaned up.
 ---
 
 # Audit an agent's disk usage
@@ -37,6 +37,8 @@ choice:
 - **Written notes are not cache.** Memory files, plans and saved state are
   someone's accumulated work. They are never "space to reclaim", whatever their
   size.
+- **Temporary is a place, not a verdict.** A scratch folder can hold the only
+  copy of a tool, a design source or uncommitted work. Read it before listing it.
 
 ## Phase 1: Measure
 
@@ -75,6 +77,12 @@ which separates "no agent has worked here" from a mistyped path.
 Read `references/layout.md` for what each area is for and what depends on it,
 and `references/audit.md` for what the script deliberately leaves to judgement.
 
+**Scratch folders are measured separately.** Sessions also write to the system
+temp directory, outside everything above, and no retention window covers it. Run
+`node scripts/scratch.mjs` (read-only) when the owner asks about scratchpads or
+temp files, or about disk space in general, where it can be the larger half.
+Read `references/scratch.md` before offering any of it.
+
 Two numbers decide the shape of the whole conversation, so establish them
 first:
 
@@ -101,7 +109,9 @@ Report before asking. Lead with the split, not the total:
    each.
 4. **Genuinely dead state**: per-project directories whose project no longer
    exists on disk, with the total they hold.
-5. **What is not a candidate, and why**, briefly — this is what stops the
+5. **Scratch folders**, when measured: size per project, what is disposable,
+   what is flagged, and which belong to sessions still running.
+6. **What is not a candidate, and why**, briefly — this is what stops the
    conversation drifting into deleting live state.
 
 If the directory is healthy, say that first and plainly. Do not pad a clean
@@ -149,6 +159,14 @@ wherever it is the honest recommendation.
 - Where one holds a `memory/` directory, ask separately whether to read it out
   first. Those are written notes, not cache.
 
+### Scratch folders
+
+- Clear the finished sessions' folders of this project? Name what would be kept
+  and why.
+- Other projects' folders, listed with sizes: clear those too, or leave them?
+- For each folder with uncommitted work: is it still needed? Never fold this
+  into a general yes.
+
 ### Scope
 
 - Reclaim only clearly dead state, or also prune caches that will rebuild?
@@ -160,7 +178,8 @@ wherever it is the honest recommendation.
 
 Follow `references/reclaim.md`. It covers the agent's own purge command, which
 is the right tool for per-project state and understands what belongs to a
-project; what to do by hand and how; and what to never touch.
+project; what to do by hand and how; and what to never touch. For scratch
+folders follow the "Deleting" section of `references/scratch.md`.
 
 The order that matters:
 
