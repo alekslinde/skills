@@ -88,8 +88,8 @@ retention verdict and the kept areas live.
 
 ## What the script does not measure
 
-- **Anything outside the agent directory.** Caches elsewhere in the home
-  directory, logs written by other tools, and anything the agent installed
+- **Anything outside the agent directory.** Session scratch folders have their
+  own script (`references/scratch.md`). Caches elsewhere in the home directory, logs written by other tools, and anything the agent installed
   outside its own tree are out of scope. Say so rather than implying the
   measurement is the whole picture.
 - **What the disk needs overall.** If the owner is short of space, the agent

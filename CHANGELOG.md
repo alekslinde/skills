@@ -8,6 +8,10 @@ every bump gets an entry.
 ## [Unreleased]
 
 ### Added
+- `disk-usage` 0.2.0: `audit-agent-disk` also covers session scratch folders in
+  the system temp directory. A read-only script lists their size, the sessions
+  that name them, open files, and checkouts with uncommitted or unpushed work;
+  `references/scratch.md` says what to read before offering one for deletion.
 - `gh-actions-usage`: audits a repository's GitHub Actions artifact storage
   by workflow, flags what is already expired, and reclaims only an approved
   run-id list, dry run first.
